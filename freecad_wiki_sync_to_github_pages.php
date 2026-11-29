@@ -52,7 +52,7 @@ function updateGithubFile($filePath, $newContent, $sha, $pageTitle, $user, $comm
     // Author information for the commit
     $authorData = array(
         "name" => $user,  // FreeCAD Wiki username
-        "email" => $wikiUserUrl  // Message board URL instead of email
+        "email" => "user@" . $wikiUserUrl  // Valid email format for GitHub
     );
 
     // Data to send to GitHub API
@@ -62,6 +62,9 @@ function updateGithubFile($filePath, $newContent, $sha, $pageTitle, $user, $comm
         "sha" => $sha,  // SHA of the previous file
         "author" => $authorData  // Author information
     );
+
+    // Add committer information to ensure valid commit
+    $data["committer"] = $authorData;
 
     // Send the request via cURL
     $ch = curl_init($githubApiUrl);
@@ -149,6 +152,11 @@ function createFilePath($pageTitle, $type = "wikitext") {
     // Prepend language code if present
     if ($languageCode) {
         return "wiki/" . $languageCode . "/" . $fileName;
+    }
+
+    // Handle special case for main wiki pages without language codes
+    if (in_array($fileName, ['Fasteners_Workbench.wikitext', 'Assembly4_Workbench.wikitext'])) {
+        return "wiki/" . $fileName;
     }
 
     return "wiki/" . $fileName; // If no language code
